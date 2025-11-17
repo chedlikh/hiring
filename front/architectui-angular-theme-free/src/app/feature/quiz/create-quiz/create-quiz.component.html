@@ -1,0 +1,266 @@
+<div class="modal-header bg-primary text-white">
+  <h5 class="modal-title">
+    <i class="bi bi-clipboard-check me-2"></i>Créer un Nouveau Quiz
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeModal()"></button>
+</div>
+
+<div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+  <form [formGroup]="quizForm">
+    
+    <!-- Quiz Information Card -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-header bg-light">
+        <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informations du Quiz</h6>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <!-- Titre du Quiz -->
+          <div class="col-md-8 mb-3">
+            <label for="quizTitle" class="form-label fw-bold">
+              Titre du Quiz <span class="text-danger">*</span>
+            </label>
+            <input
+              id="quizTitle"
+              type="text"
+              class="form-control"
+              [class.is-invalid]="quizForm.get('title')?.invalid && quizForm.get('title')?.touched"
+              placeholder="Ex: Quiz JavaScript Avancé"
+              formControlName="title"
+            />
+            <div class="invalid-feedback">
+              Le titre est requis.
+            </div>
+          </div>
+
+          <!-- Level -->
+          <div class="col-md-4 mb-3">
+            <label for="Level" class="form-label fw-bold">
+              Difficulté <span class="text-danger">*</span>
+            </label>
+            <select 
+              id="Level" 
+              class="form-select"
+              [class.is-invalid]="quizForm.get('level')?.invalid && quizForm.get('level')?.touched"
+              formControlName="level">
+              <option value="" disabled>Sélectionner</option>
+              <option value="JUNIOR">🟢 Junior</option>
+              <option value="CONFIRMED">🔵 Confirmé</option>
+              <option value="SENIOR">🟠 Senior</option>
+              <option value="EXPERT">🔴 Expert</option>
+            </select>
+            <div class="invalid-feedback">
+              La difficulté est requise.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Section -->
+    <div formArrayName="questions">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">
+          <i class="bi bi-question-circle me-2"></i>Questions ({{ questions.length }})
+        </h6>
+        <button 
+          type="button" 
+          class="btn btn-primary btn-sm"
+          (click)="addQuestion()">
+          <i class="bi bi-plus-circle me-1"></i>Ajouter une question
+        </button>
+      </div>
+
+      <div
+        class="card mb-3 shadow-sm"
+        *ngFor="let question of questions.controls; let i = index"
+        [formGroupName]="i"
+      >
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-bold">Question {{ i + 1 }}</span>
+          <button 
+            type="button" 
+            class="btn btn-danger btn-sm" 
+            (click)="removeQuestion(i)"
+            [disabled]="questions.length <= 1"
+            title="Supprimer cette question">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+        
+        <div class="card-body">
+          <!-- Question Text -->
+          <div class="mb-3">
+            <label for="questionText{{ i }}" class="form-label fw-bold">
+              Texte de la question <span class="text-danger">*</span>
+            </label>
+            <textarea
+              id="questionText{{ i }}"
+              class="form-control"
+              rows="2"
+              [class.is-invalid]="question.get('text')?.invalid && question.get('text')?.touched"
+              placeholder="Entrez votre question ici..."
+              formControlName="text"
+            ></textarea>
+            <div class="invalid-feedback">
+              La question est requise.
+            </div>
+          </div>
+
+          <!-- Question Details Row -->
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label for="questionTime{{ i }}" class="form-label fw-bold">
+                <i class="bi bi-clock me-1"></i>Temps (sec) <span class="text-danger">*</span>
+              </label>
+              <input
+                id="questionTime{{ i }}"
+                type="number"
+                class="form-control"
+                [class.is-invalid]="question.get('time')?.invalid && question.get('time')?.touched"
+                placeholder="30"
+                formControlName="time"
+                min="15"
+              />
+              <small class="text-muted">Min: 15 secondes</small>
+              <div class="invalid-feedback">
+                Temps requis (min: 15s).
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="points{{ i }}" class="form-label fw-bold">
+                <i class="bi bi-star me-1"></i>Points <span class="text-danger">*</span>
+              </label>
+              <input
+                id="points{{ i }}"
+                type="number"
+                class="form-control"
+                [class.is-invalid]="question.get('points')?.invalid && question.get('points')?.touched"
+                placeholder="10"
+                formControlName="points"
+                min="1"
+              />
+              <small class="text-muted">Min: 1 point</small>
+              <div class="invalid-feedback">
+                Points requis (min: 1).
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="technology{{ i }}" class="form-label fw-bold">
+                <i class="bi bi-code-slash me-1"></i>Technologie <span class="text-danger">*</span>
+              </label>
+              <select 
+                id="technology{{ i }}" 
+                class="form-select"
+                [class.is-invalid]="question.get('technology')?.invalid && question.get('technology')?.touched"
+                formControlName="technology">
+                <option value="" disabled>Sélectionner</option>
+                <option *ngFor="let technology of technologies" [value]="technology.name">
+                  {{ technology.name }}
+                </option>
+              </select>
+              <div class="invalid-feedback">
+                Technologie requise.
+              </div>
+            </div>
+          </div>
+
+          <!-- Options Section -->
+          <div formArrayName="options">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label fw-bold mb-0">
+                <i class="bi bi-list-check me-1"></i>Options de réponse
+              </label>
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                (click)="addOption(i)">
+                <i class="bi bi-plus me-1"></i>Ajouter une option
+              </button>
+            </div>
+
+            <div
+              *ngFor="let option of getOptions(i).controls; let j = index"
+              [formGroupName]="j"
+              class="input-group mb-2"
+            >
+              <span class="input-group-text bg-light">{{ j + 1 }}</span>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="option.get('text')?.invalid && option.get('text')?.touched"
+                placeholder="Texte de l'option"
+                formControlName="text"
+              />
+              <div class="input-group-text">
+                <input
+                  type="checkbox"
+                  formControlName="isCorrect"
+                  class="form-check-input mt-0 me-2"
+                  id="isCorrect{{ i }}{{ j }}"
+                />
+                <label class="form-check-label small" for="isCorrect{{ i }}{{ j }}">
+                  Correcte
+                </label>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                (click)="removeOption(i, j)"
+                [disabled]="getOptions(i).length <= 2"
+                title="Supprimer l'option">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <div class="invalid-feedback">
+                Le texte de l'option est requis.
+              </div>
+            </div>
+            
+            <small class="text-muted">
+              <i class="bi bi-info-circle me-1"></i>
+              Cochez au moins une réponse correcte. Minimum 2 options requises.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="questions.length === 0" class="text-center py-5">
+        <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+        <p class="text-muted">Aucune question ajoutée</p>
+        <button 
+          type="button" 
+          class="btn btn-primary"
+          (click)="addQuestion()">
+          <i class="bi bi-plus-circle me-2"></i>Ajouter la première question
+        </button>
+      </div>
+    </div>
+
+    <!-- Form Summary -->
+    <div class="alert alert-info mt-3" *ngIf="questions.length > 0">
+      <div class="d-flex justify-content-between">
+        <span><i class="bi bi-info-circle me-2"></i><strong>Résumé:</strong></span>
+        <div>
+          <span class="badge bg-primary me-2">{{ questions.length }} question(s)</span>
+          <span class="badge bg-success">{{ calculateTotalTime() }} secondes</span>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer bg-light">
+  <button type="button" class="btn btn-secondary" (click)="closeModal()">
+    <i class="bi bi-x-circle me-1"></i>Annuler
+  </button>
+  <button 
+    type="button" 
+    class="btn btn-success" 
+    (click)="saveQuiz()" 
+    [disabled]="quizForm.invalid || questions.length === 0">
+    <i class="bi bi-check-circle me-1"></i>Enregistrer le quiz
+  </button>
+</div>

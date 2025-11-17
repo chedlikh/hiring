@@ -1,0 +1,31 @@
+<div class="header-user">
+  <div ngbDropdown placement="bottom-right" class="user-dropdown">
+    <button
+      ngbDropdownToggle
+      class="user-toggle"
+      id="userDropdown"
+      type="button"
+    >
+      <img
+        [src]="userAvatar"
+        alt="User"
+        class="user-avatar"
+      />
+      <span class="user-name">{{ userName }}</span>
+      <i class="bi bi-chevron-down user-chevron"></i>
+    </button>
+
+    <div ngbDropdownMenu aria-labelledby="userDropdown" class="dropdown-menu">
+      <button ngbDropdownItem>
+        <i class="bi bi-gear"></i> Paramètres
+      </button>
+      <button ngbDropdownItem>
+        <i class="bi bi-person"></i> Profil
+      </button>
+      <div class="dropdown-divider"></div>
+      <button ngbDropdownItem (click)="logout()" *ngIf="isLoggedIn()">
+        <i class="bi bi-box-arrow-right"></i> Déconnexion
+      </button>
+    </div>
+  </div>
+</div>

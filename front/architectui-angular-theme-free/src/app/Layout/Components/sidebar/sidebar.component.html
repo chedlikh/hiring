@@ -1,0 +1,77 @@
+<!-- Hamburger Button -->
+<button 
+  class="sidebar-toggle" 
+  [class.active]="!globals.toggleSidebar" 
+  (click)="toggleSidebar()"
+  *ngIf="!isCandidate">
+  <span class="bar"></span>
+  <span class="bar"></span>
+  <span class="bar"></span>
+</button>
+
+<!-- Sidebar -->
+<aside 
+  class="app-sidebar" 
+  [class.collapsed]="globals.toggleSidebar"
+  (mouseenter)="sidebarHover()" 
+  (mouseleave)="sidebarHover()"
+  *ngIf="!isCandidate">
+
+  <!-- Logo / Header -->
+  <div class="sidebar-header">
+    <div class="logo">
+      <i class="bi bi-briefcase"></i>
+      <span class="logo-text">HR Pro</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <!-- Job Posts -->
+      <li class="nav-item">
+        <a 
+          routerLink="/postes" 
+          routerLinkActive="active" 
+          [routerLinkActiveOptions]="{exact: true}"
+          class="nav-link">
+          <i class="bi bi-briefcase"></i>
+          <span class="nav-text">Job Posts</span>
+        </a>
+      </li>
+
+      <!-- Quizzes -->
+      <li class="nav-item">
+        <a 
+          routerLink="/quizList" 
+          routerLinkActive="active"
+          class="nav-link">
+          <i class="bi bi-clipboard-check"></i>
+          <span class="nav-text">Quizzes</span>
+        </a>
+      </li>
+
+      <!-- Candidates -->
+      <li class="nav-item">
+        <a 
+          routerLink="/candidats" 
+          routerLinkActive="active"
+          class="nav-link">
+          <i class="bi bi-person-badge"></i>
+          <span class="nav-text">Candidates</span>
+        </a>
+      </li>
+
+      <!-- Users -->
+      <li class="nav-item">
+        <a 
+          routerLink="/users" 
+          routerLinkActive="active"
+          class="nav-link">
+          <i class="bi bi-people"></i>
+          <span class="nav-text">Users</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</aside>

@@ -1,0 +1,204 @@
+<div class="candidates-dashboard">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div class="title-section">
+        <h1 class="dashboard-title">All Job Posts - Candidates Dashboard</h1>
+        <p class="dashboard-subtitle">Manage applications and schedule interviews</p>
+      </div>
+      <div class="stats-section">
+        <button class="btn btn-light" (click)="loadAllPostsCandidates()" [disabled]="loading">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="table-container">
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMsg" class="alert alert-danger mx-3" role="alert">
+      <strong>Error:</strong> {{ errorMsg }}
+    </div>
+
+    <!-- Posts with Candidates -->
+    <div *ngIf="!loading && postsWithCandidates.length" class="posts-container">
+      <div class="post-section" *ngFor="let post of postsWithCandidates">
+        <!-- Post Header -->
+        <div class="post-header">
+          <div class="post-info">
+            <h3 class="post-title">{{ post.postName }}</h3>
+            <span class="badge bg-primary">
+              {{ post.candidates.length }} candidate{{ post.candidates.length !== 1 ? 's' : '' }}
+            </span>
+          </div>
+          <small class="text-muted" *ngIf="post.postDescription">
+            {{ post.postDescription }}
+          </small>
+        </div>
+
+        <!-- Candidates Table -->
+        <div class="table-responsive">
+          <table class="candidates-table">
+            <thead>
+              <tr>
+                <th class="candidate-name">Candidate</th>
+                <th class="contact-col">Contact</th>
+                <th class="scores-col">Scores</th>
+                <th class="status-col">Status</th>
+                <th class="date-col">Interview</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="candidate-row" *ngFor="let c of post.candidates">
+                <!-- Candidate Info -->
+                <td class="candidate-info">
+                  <div class="candidate-avatar">
+                    {{ (c.user.firstName[0] + c.user.lastName[0]) | uppercase }}
+                  </div>
+                  <div class="candidate-details">
+                    <div class="candidate-name">{{ c.user.firstName }} {{ c.user.lastName }}</div>
+                    <div class="candidate-email">{{ c.user.address || '—' }}</div>
+                  </div>
+                </td>
+
+                <!-- Contact -->
+                <td>
+                  <div>{{ c.user.email }}</div>
+                  <small class="text-muted d-block">{{ c.user.tel || '—' }}</small>
+                </td>
+
+                <!-- Scores -->
+                <td>
+                  <div>Quiz: <strong>{{ c.quizScore }} / {{ c.totalQuizScore }}</strong></div>
+                  <div>ATS: <strong>{{ c.atsScore | number:'1.2-2' }}</strong></div>
+                </td>
+
+                <!-- Status -->
+                <td class="status-cell">
+                  <span class="status-badge"
+                        [ngClass]="{
+                          'status-qualified': c.status === 'PASSED' || c.status === 'ACCEPTED',
+                          'status-rejected': c.status === 'REJECTED',
+                          'status-pending': c.status === 'PENDING'
+                        }">
+                    {{ c.status }}
+                  </span>
+                </td>
+
+                <!-- Interview Date -->
+                <td class="date-cell">
+                  <div class="date-display" *ngIf="c.interviewDateTime; else noInterview">
+                    <i class="bi bi-calendar-check"></i>
+                    {{ c.interviewDateTime | date:'medium' }}
+                  </div>
+                  <ng-template #noInterview>
+                    <em class="text-muted">—</em>
+                  </ng-template>
+                </td>
+
+                <!-- Actions -->
+                <td class="actions-cell">
+                  <button class="btn-interview btn-accept"
+                          (click)="openAcceptModal(acceptModal, c)"
+                          [disabled]="c.status === 'ACCEPTED' || c.status === 'REJECTED'"
+                          [class.disabled]="c.status === 'ACCEPTED' || c.status === 'REJECTED'">
+                    <i class="bi bi-check-circle"></i> Accept
+                  </button>
+                  <button class="btn-interview btn-reject"
+                          (click)="reject(c)"
+                          [disabled]="c.status === 'REJECTED'"
+                          [class.disabled]="c.status === 'REJECTED'">
+                    <i class="bi bi-x-circle"></i> Reject
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && !postsWithCandidates.length" class="empty-state">
+      <i class="bi bi-inbox empty-icon"></i>
+      <h3>No candidates found</h3>
+      <p>All job posts are currently empty.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Accept Modal -->
+<ng-template #acceptModal let-modal>
+  <div class="modal-header">
+    <div class="modal-title-section">
+      <h5 class="modal-title">Schedule Interview</h5>
+      <p class="modal-subtitle">
+        {{ selectedCandidat?.user.firstName }} {{ selectedCandidat?.user.lastName }}
+      </p>
+    </div>
+    <button type="button" class="btn-close" (click)="modal.dismiss('cancel')"></button>
+  </div>
+  <div class="modal-body">
+    <div class="candidate-summary">
+      <div class="summary-item">
+        <label>Post ID:</label>
+        <span class="status-text">{{ selectedCandidat?.postId }}</span>
+      </div>
+      <div class="summary-item">
+        <label>Quiz Score:</label>
+        <span class="score-badge" [ngClass]="getScoreClass(selectedCandidat?.quizScore, selectedCandidat?.totalQuizScore)">
+          {{ selectedCandidat?.quizScore }} / {{ selectedCandidat?.totalQuizScore }}
+        </span>
+      </div>
+    </div>
+
+    <form class="interview-form">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label">
+              <i class="bi bi-calendar3 label-icon"></i> Date
+            </label>
+            <ngb-datepicker
+              [(ngModel)]="interviewDate"
+              [ngModelOptions]="{ standalone: true }"
+              [minDate]="minDate"
+              [markDisabled]="isWeekend">
+            </ngb-datepicker>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label">
+              <i class="bi bi-clock label-icon"></i> Time
+            </label>
+            <ngb-timepicker
+              [(ngModel)]="interviewTime"
+              [ngModelOptions]="{ standalone: true }"
+              [seconds]="false"
+              [minuteStep]="15">
+            </ngb-timepicker>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss('cancel')">Cancel</button>
+    <button type="button"
+            class="btn btn-primary"
+            (click)="confirmAccept(); modal.close()"
+            [disabled]="!interviewDate || !interviewTime">
+      <i class="bi bi-check"></i> Confirm & Accept
+    </button>
+  </div>
+</ng-template>

@@ -1,0 +1,56 @@
+<div class="post-list">
+  <div class="post-header">
+    <h2 class="post-title">Liste des Postes</h2>
+    <button class="btn-create" (click)="openCreatePostModal()">
+      <i class="bi bi-plus-circle"></i>
+      Créer un Poste
+    </button>
+  </div>
+
+  <div class="post-table-wrapper">
+    <table class="post-table">
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Description</th>
+          <th>Date d'expiration</th>
+          <th>Type de Contrat</th>
+          <th>Postes Ouverts</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let post of posts" class="post-row">
+          <td class="post-title-cell">{{ post.title }}</td>
+          <td class="post-desc-cell">{{ post.description }}</td>
+          <td>{{ post.expireDate | date: 'shortDate' }}</td>
+          <td>{{ post.contractType }}</td>
+          <td class="text-center">{{ post.nbrOpenPost }}</td>
+          <td class="actions-cell">
+            <button class="action-btn view" (click)="openDetail(post.id)" title="Voir détails">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="action-btn edit" (click)="openUpdatePostModal(post)" title="Modifier">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="action-btn delete" (click)="deletePost(post.id)" title="Supprimer">
+              <i class="bi bi-trash"></i>
+            </button>
+            <button class="action-btn ats" (click)="runAts(post.id)" title="Lancer ATS">
+              <i class="bi bi-robot"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="posts.length === 0">
+    <i class="bi bi-briefcase"></i>
+    <p>Aucun poste disponible</p>
+    <button class="btn-create small" (click)="openCreatePostModal()">
+      Créer le premier poste
+    </button>
+  </div>
+</div>

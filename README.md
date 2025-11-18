@@ -2,7 +2,7 @@
 ### **Angular 11 Frontend + Reference Backend Specification**
 
 > **Note**: The repository snapshot you shared contains the **Angular frontend**.
-> Backend code was not included, so this README provides a **complete reference backend** (Node.js/NestJS)
+> Backend code was not included, so this README provides a **complete reference backend** (SpringBoot)
 > plus an **alternative Spring Boot plan**, with exhaustive API, database, Docker, CI/CD and security details.
 > Replace placeholders with your real values when you wire your actual backend.
 
@@ -21,7 +21,7 @@
 8. [Frontend — Theming & Layout](#frontend--theming-&-layout)
 9. [Frontend — Charts](#frontend--charts)
 10. [Frontend — Testing](#frontend--testing)
-11. [Backend (Reference: NestJS)](#backend-reference:-nestjs)
+11. [Backend (Reference: SpringBoot)](#backend-reference:-SpringBoot)
 12. [Backend — Domain Model](#backend--domain-model)
 13. [Backend — API Surface (OpenAPI)](#backend--api-surface-openapi)
 14. [Backend — Database Schema (SQL)](#backend--database-schema-sql)
@@ -67,51 +67,70 @@ This platform implements a complete recruitment lifecycle and quiz assessment fl
 ---
 
 ## 🏗 Architecture
-```
 
 ```
 +----------------------------------------------------------+
-|                      Client (Browser)                    |
-|  - Angular 11 (ArchitectUI)                              |
-|  - Charts (Chart.js/ng2-charts)                          |
-|  - JWT in memory/storage                                 |
+|                    Client (Browser)                      |
+|  • Angular 11 (ArchitectUI Theme)                        |
+|  • Charts (Chart.js / ng2-charts)                        |
+|  • JWT stored in memory/localStorage                     |
++---------------------------^------------------------------+
+                            | HTTPS
+                            v
++----------------------------------------------------------+
+|              API Gateway / Reverse Proxy                 |
+|                        Nginx                             |
+|  • TLS Termination                                       |
+|  • CORS Configuration                                    |
+|  • Gzip Compression                                      |
+|  • Rate Limiting                                         |
++---------------------------^------------------------------+
+                            | HTTPS
+                            v
++----------------------------------------------------------+
+|                 Backend Service                          |
+|              Spring Boot (REST API)                      |
+|                                                          |
+|  Authentication & Authorization:                        |
+|  • JWT Auth (Access + Refresh tokens)                    |
+|  • Users / Roles / Permissions                           |
+|                                                          |
+|  Core Entities:                                          |
+|  • Postes & Candidatures                                 |
+|  • Quizzes / Questions / Options                         |
+|  • Attempts & Answers                                    |
+|  • File Uploads (optional)                               |
+|                                                          |
+|  Cross-cutting Concerns:                                 |
+|  • Input Validation                                      |
+|  • Logging & Monitoring                                  |
+|  • Audit Trail                                           |
 +---------------------------^------------------------------+
                             |
                             v
 +----------------------------------------------------------+
-|                API Gateway / Reverse Proxy               |
-|                (Nginx w/ TLS, CORS, gzip)                |
-+---------------------------^------------------------------+
-                            |
-                            v
+|                    Data Layer                            |
+|                                                          |
+|  PostgreSQL                                              |
+|  └─ Primary relational database                          |
+|                                                          |
+|  Redis                                                   |
+|  └─ Caching                                              |
+|  └─ Rate limiting                                        |
+|  └─ Session storage                                      |
+|                                                          |
+|  Object Storage (Optional)                               |
+|  └─ S3 / MinIO for attachments & files                   |
 +----------------------------------------------------------+
-|                Backend Service (Reference)               |
-|                Node.js + NestJS (REST)                   |
-|  - Auth (JWT Access + Refresh)                           |
-|  - Users/Roles/Permissions                               |
-|  - Postes/Candidatures                                   |
-|  - Quizzes/Questions/Options/Attempts/Answers            |
-|  - Files & Attachments (optional)                        |
-|  - Validation, Logging, Audit                            |
-+---------------------------^------------------------------+
-                            |
-                            v
-+----------------------------------------------------------+
-|                     Data Layer                           |
-|  - PostgreSQL (Relational)                               |
-|  - Redis (Cache + Rate limits + Sessions)                |
-|  - Object Storage (S3/minio) [optional]                  |
-+----------------------------------------------------------+
-```
 ```
 
 ---
 
 ## 🗂 Repository Layout
-```
 
 ```
 repo-root/
+│
 ├─ front/
 │  └─ architectui-angular-theme-free/
 │     ├─ angular.json
@@ -120,24 +139,35 @@ repo-root/
 │     ├─ src/
 │     │  ├─ index.html
 │     │  ├─ styles.scss
-│     │  ├─ main.ts, polyfills.ts, test.ts
-│     │  ├─ environments/ (environment.ts, environment.prod.ts)
+│     │  ├─ main.ts
+│     │  ├─ polyfills.ts
+│     │  ├─ test.ts
+│     │  ├─ environments/
+│     │  │  ├─ environment.ts
+│     │  │  └─ environment.prod.ts
 │     │  ├─ app/
 │     │  │  ├─ app.module.ts
 │     │  │  ├─ app-routing.module.ts
-│     │  │  ├─ core/guards/auth.guard.ts
-│     │  │  ├─ core/interceptors/auth.interceptor.ts
-│     │  │  ├─ Layout/, DemoPages/, feature/, ThemeOptions/
+│     │  │  ├─ core/
+│     │  │  │  ├─ guards/
+│     │  │  │  │  └─ auth.guard.ts
+│     │  │  │  └─ interceptors/
+│     │  │  │     └─ auth.interceptor.ts
+│     │  │  ├─ layout/
+│     │  │  ├─ demo-pages/
+│     │  │  ├─ features/
+│     │  │  ├─ theme-options/
 │     │  │  └─ theme-options.ts
 │     │  └─ assets/
 │     └─ e2e/
-└─ backend/ (reference implementation — add your code here)
+│
+└─ backend/
    ├─ src/
-   ├─ package.json (NestJS) / pom.xml (Spring Boot)
-   ├─ prisma/typeorm/entities or JPA entities
+   ├─ pom.xml (Maven)
+   ├─ application.yml / application.properties
    ├─ Dockerfile
-   └─ ...
-```
+   ├─ .dockerignore
+   └─ README.md
 ```
 
 ---
@@ -277,8 +307,8 @@ const routes: Routes = [
 
 ---
 
-## 🛠 Backend (Reference: NestJS + PostgreSQL + Redis)
-This section defines a production-grade backend **specification** to power the frontend. You can implement it with **NestJS**. Replace placeholders with your real values.
+## 🛠 Backend (Reference: SpringBoot + PostgreSQL + Redis)
+This section defines a production-grade backend **specification** to power the frontend. You can implement it with **SpringBoot**. Replace placeholders with your real values.
 
 ### Backend — Domain Model (Entities)
 - **User** — id, email, passwordHash, firstName, lastName, phone, avatarUrl, isActive, createdAt, updatedAt
@@ -645,7 +675,7 @@ seed().catch(console.error);
 
 ### Backend — Observability
 - **Health**: `/health` endpoint returning DB/Redis checks
-- **Metrics**: Prometheus `/metrics` via `@willsoto/nestjs-prometheus`
+- **Metrics**: Prometheus `/metrics` via `@willsoto/SpringBoot-prometheus`
 - **Logs**: JSON logs (winston/pino) -> stdout -> aggregator
 - **Tracing**: OpenTelemetry optional
 
@@ -789,7 +819,7 @@ LOG_LEVEL=info
 ---
 
 ## 🧰 Dev Environments & Tooling
-- Node 12+ for Angular 11; Node 18+ recommended for backend NestJS
+- SpringBoot + for Angular ; recommended for backend SpringBoot
 - Angular CLI 11 globally: `npm i -g @angular/cli@11`
 - Docker Desktop for local stack
 - VS Code extensions: Angular Language Service, ESLint/TSLint, EditorConfig
